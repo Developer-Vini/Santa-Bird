@@ -20,6 +20,7 @@
 typedef struct SantaPipe{
     float santaPipeX;
     int santaGapY;
+    bool passed;
 } SantaPipe;
 
 static int RandomSantaGapY(void){
@@ -33,6 +34,7 @@ static void ResetGame(Vector2 *santaBirdPosition, float *santaBirdVelocity, Sant
     for (int i = 0; i < SANTA_PIPE_COUNT; i++){
         santaPipes[i].santaPipeX = SCREEN_WIDTH + i * SANTA_PIPE_SPACING;
         santaPipes[i].santaGapY = RandomSantaGapY();
+        santaPipes[i].passed = false;
     }
 } 
 
@@ -49,6 +51,9 @@ int main(void){
 
     SantaPipe santaPipes[SANTA_PIPE_COUNT];
     bool gameOver = false;
+
+    int score = 0;
+    int highScore = 0;
 
     ResetGame(&santaBirdPosition, &santaBirdVelocity, santaPipes);
 
@@ -77,6 +82,7 @@ int main(void){
                 if(santaPipes[i].santaPipeX < -SANTA_PIPE_WIDTH){
                     santaPipes[i].santaPipeX += SANTA_PIPE_COUNT * SANTA_PIPE_SPACING;
                     santaPipes[i].santaGapY = RandomSantaGapY();
+                    santaPipes[i].passed = false;
                 }
 
                 Rectangle santaTopPipe = {santaPipes[i].santaPipeX, santaPipes[i].santaGapY - SANTA_PIPE_HEIGHT, SANTA_PIPE_WIDTH, SANTA_PIPE_HEIGHT};
@@ -85,13 +91,22 @@ int main(void){
                 if(CheckCollisionCircleRec(santaBirdCenter, santaBirdRadius, santaTopPipe) || CheckCollisionCircleRec(santaBirdCenter, santaBirdRadius, santaBottomPipe)){
                     gameOver = true;
                 }
+
+                if(!santaPipes[i].passed && santaPipes[i].santaPipeX + SANTA_PIPE_WIDTH < santaBirdPosition.x){
+                    santaPipes[i].passed = true;
+                    score++;
+                    if(score > highScore){
+                        highScore = score;
+                    }
+                }
             }
         }else if(IsKeyPressed(KEY_SPACE)){
             ResetGame(&santaBirdPosition, &santaBirdVelocity, santaPipes);
+            score = 0;
             gameOver = false; 
         }
     
-        
+ 
         BeginDrawing();
             ClearBackground(SKYBLUE);
 
@@ -109,10 +124,14 @@ int main(void){
             Rectangle source = {0, 0, santaBirdTexture.width, santaBirdTexture.height};
             Rectangle dest = {santaBirdPosition.x, santaBirdPosition.y, SANTA_BIRD_WIDTH, SANTA_BIRD_HEIGHT};
             DrawTexturePro(santaBirdTexture, source, dest, (Vector2){0, 0}, 0, WHITE);
-
+                            DrawText(TextFormat("%d", score), SCREEN_WIDTH /2 - 9, 40, 55, WHITE);
+                DrawText(TextFormat("Record: %d", highScore), 9, 9, 20, WHITE);
             if(gameOver){
                 DrawText("GAME OVER", 80, 245, 40, RED);
                 DrawText("Space to restart", 85, 300, 20, WHITE);
+            
+                DrawText(TextFormat("%d", score), SCREEN_WIDTH /2 - 9, 40, 55, WHITE);
+                DrawText(TextFormat("Record: %d", highScore), 9, 9, 20, WHITE);
             }
 
         EndDrawing();
