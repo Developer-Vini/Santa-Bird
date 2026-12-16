@@ -1,4 +1,4 @@
-"# Santa-Bird" 
+# Santa-Bird
 
 This is a clone of Flappy Bird, but with a Christmas atmosphere. Merry Christmas everyone
 
