@@ -3,6 +3,11 @@
 #define SCREEN_WIDTH 400
 #define SCREEN_HEIGHT 600
 
+#define SANTA_PIPE_WIDTH 70
+#define SANTA_PIPE_HEIGHT 500
+#define SANTA_PIPE_GAP 160
+#define SANTA_PIPE_SPEED 180.0f
+
 int main(void){
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Santa Bird");
@@ -15,7 +20,7 @@ int main(void){
     Texture2D santaPipeTexture = LoadTexture("assets/pipe.png");
     
     float santaPipeX = SCREEN_WIDTH;
-    int gapSantaY = GetRandomValue(80, SCREEN_HEIGHT - 160 - 80);
+    int gapSantaY = GetRandomValue(80, SCREEN_HEIGHT - SANTA_PIPE_GAP - 80);
 
     while (!WindowShouldClose()){
         
@@ -28,10 +33,10 @@ int main(void){
         santaBirdVelocity += 900 * deltaTime;
         santaBirdPosition.y += santaBirdVelocity * deltaTime;
 
-        santaPipeX -= 180.0f * deltaTime;
-        if(santaPipeX < -70){
+        santaPipeX -= SANTA_PIPE_SPEED * deltaTime;
+        if(santaPipeX < -SANTA_PIPE_WIDTH){
             santaPipeX = SCREEN_WIDTH;
-            gapSantaY = GetRandomValue(80, SCREEN_HEIGHT - 160 - 80);
+            gapSantaY = GetRandomValue(80, SCREEN_HEIGHT - SANTA_PIPE_GAP - 80);
         }
     
 
@@ -41,8 +46,8 @@ int main(void){
             Rectangle santaPipeSource = {0, 0, santaPipeTexture.width, santaPipeTexture.height};
             Rectangle santaFlippedSource = {0, 0, santaPipeTexture.width, -santaPipeTexture.height};
 
-            Rectangle santaTopPipe = {santaPipeX, gapSantaY - 500, 180, 500};
-            Rectangle santaBottomPipe = {santaPipeX, gapSantaY + 90, 180, 500};
+            Rectangle santaTopPipe = {santaPipeX, gapSantaY - SANTA_PIPE_HEIGHT, SANTA_PIPE_WIDTH, SANTA_PIPE_HEIGHT};
+            Rectangle santaBottomPipe = {santaPipeX, gapSantaY + SANTA_PIPE_GAP, SANTA_PIPE_WIDTH, SANTA_PIPE_HEIGHT};
 
             DrawTexturePro(santaPipeTexture, santaFlippedSource, santaTopPipe, (Vector2){0, 0}, 0, WHITE);
             DrawTexturePro(santaPipeTexture, santaPipeSource, santaBottomPipe, (Vector2){0, 0}, 0, WHITE);
