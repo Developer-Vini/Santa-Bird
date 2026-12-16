@@ -3,6 +3,13 @@
 #define SCREEN_WIDTH 400
 #define SCREEN_HEIGHT 600
 
+//passarin
+#define SANTA_BIRD_WIDTH 48
+#define SANTA_BIRD_HEIGHT 36
+#define SANTA_GRAVITY 1500.0f
+#define SANTA_JUMP_FORCE -420.0f
+
+//cano
 #define SANTA_PIPE_WIDTH 70
 #define SANTA_PIPE_HEIGHT 500
 #define SANTA_PIPE_GAP 160
@@ -27,10 +34,10 @@ int main(void){
         float deltaTime = GetFrameTime();
         
         if(IsKeyPressed(KEY_SPACE)){
-            santaBirdVelocity = -300.0f;
+            santaBirdVelocity = SANTA_JUMP_FORCE;
         }
 
-        santaBirdVelocity += 900 * deltaTime;
+        santaBirdVelocity += SANTA_GRAVITY * deltaTime;
         santaBirdPosition.y += santaBirdVelocity * deltaTime;
 
         santaPipeX -= SANTA_PIPE_SPEED * deltaTime;
@@ -53,7 +60,7 @@ int main(void){
             DrawTexturePro(santaPipeTexture, santaPipeSource, santaBottomPipe, (Vector2){0, 0}, 0, WHITE);
 
             Rectangle source = {0, 0, santaBirdTexture.width, santaBirdTexture.height};
-            Rectangle dest = {santaBirdPosition.x, santaBirdPosition.y, 48, 30};
+            Rectangle dest = {santaBirdPosition.x, santaBirdPosition.y, SANTA_BIRD_WIDTH, SANTA_BIRD_HEIGHT};
             DrawTexturePro(santaBirdTexture, source, dest, (Vector2){0, 0}, 0, WHITE);
         EndDrawing();
     }
@@ -62,3 +69,4 @@ int main(void){
     CloseWindow();
     return 0;
 } 
+
