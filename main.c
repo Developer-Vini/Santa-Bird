@@ -14,21 +14,34 @@
 #define SANTA_PIPE_HEIGHT 500
 #define SANTA_PIPE_GAP 160
 #define SANTA_PIPE_SPEED 180.0f
+#define SANTA_PIPE_SPACING 220
+#define SANTA_PIPE_COUNT 3
+ 
+typedef struct SantaPipe{
+    float santaPipeX;
+    int santaGapY;
+} SantaPipe;
+
+static int RandomSantaGapY(void){
+    return GetRandomValue(80, SCREEN_HEIGHT - SANTA_PIPE_GAP - 80);
+}
 
 int main(void){
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Santa Bird");
     SetTargetFPS(60);
 
-    Texture2D santaBirdTexture = LoadTexture("assets/bird1.png");
+    Texture2D santaBirdTexture = LoadTexture("assets/bird1.png");    
+    Texture2D santaPipeTexture = LoadTexture("assets/pipe.png");
     Vector2 santaBirdPosition = { 80, SCREEN_HEIGHT / 2.0f};
     float santaBirdVelocity = 0;
 
-    Texture2D santaPipeTexture = LoadTexture("assets/pipe.png");
+    SantaPipe santaPipes[SANTA_PIPE_SPACING];
+    for(int i = 0; i < SANTA_PIPE_COUNT; i++){
+        santaPipes[i].santaPipeX = SCREEN_WIDTH + i * SANTA_PIPE_SPACING; 
+        santaPipes[i].santaGapY = RandomSantaGapY();
+    }
     
-    float santaPipeX = SCREEN_WIDTH;
-    int gapSantaY = GetRandomValue(80, SCREEN_HEIGHT - SANTA_PIPE_GAP - 80);
-
     while (!WindowShouldClose()){
         
         float deltaTime = GetFrameTime();
@@ -40,12 +53,14 @@ int main(void){
         santaBirdVelocity += SANTA_GRAVITY * deltaTime;
         santaBirdPosition.y += santaBirdVelocity * deltaTime;
 
-        santaPipeX -= SANTA_PIPE_SPEED * deltaTime;
-        if(santaPipeX < -SANTA_PIPE_WIDTH){
-            santaPipeX = SCREEN_WIDTH;
-            gapSantaY = GetRandomValue(80, SCREEN_HEIGHT - SANTA_PIPE_GAP - 80);
-        }
-    
+        for(int i = 0; i < SANTA_PIPE_COUNT; i++){
+            santaPipes[i].santaPipeX -= SANTA_PIPE_SPEED * deltaTime;
+
+            if(santaPipes[i].santaPipeX < -SANTA_PIPE_WIDTH){
+                santaPipes[i].santaPipeX += SANTA_PIPE_COUNT * SANTA_PIPE_SPACING;
+                santaPipes[i].santaGapY = RandomSantaGapY();
+            }
+        }    
 
         BeginDrawing();
             ClearBackground(SKYBLUE);
@@ -53,11 +68,13 @@ int main(void){
             Rectangle santaPipeSource = {0, 0, santaPipeTexture.width, santaPipeTexture.height};
             Rectangle santaFlippedSource = {0, 0, santaPipeTexture.width, -santaPipeTexture.height};
 
-            Rectangle santaTopPipe = {santaPipeX, gapSantaY - SANTA_PIPE_HEIGHT, SANTA_PIPE_WIDTH, SANTA_PIPE_HEIGHT};
-            Rectangle santaBottomPipe = {santaPipeX, gapSantaY + SANTA_PIPE_GAP, SANTA_PIPE_WIDTH, SANTA_PIPE_HEIGHT};
-
-            DrawTexturePro(santaPipeTexture, santaFlippedSource, santaTopPipe, (Vector2){0, 0}, 0, WHITE);
-            DrawTexturePro(santaPipeTexture, santaPipeSource, santaBottomPipe, (Vector2){0, 0}, 0, WHITE);
+            for(int i = 0; i < SANTA_PIPE_COUNT; i++){
+                Rectangle santaTopPipe = {santaPipes[i].santaPipeX, santaPipes[i].santaGapY - SANTA_PIPE_HEIGHT, SANTA_PIPE_WIDTH, SANTA_PIPE_HEIGHT};
+                Rectangle santaBottomPipe = {santaPipes[i].santaPipeX, santaPipes[i].santaGapY + SANTA_PIPE_GAP, SANTA_PIPE_WIDTH, SANTA_PIPE_HEIGHT};
+                            
+                DrawTexturePro(santaPipeTexture, santaFlippedSource, santaTopPipe, (Vector2){0, 0}, 0, WHITE);
+                DrawTexturePro(santaPipeTexture, santaPipeSource, santaBottomPipe, (Vector2){0, 0}, 0, WHITE);
+            }
 
             Rectangle source = {0, 0, santaBirdTexture.width, santaBirdTexture.height};
             Rectangle dest = {santaBirdPosition.x, santaBirdPosition.y, SANTA_BIRD_WIDTH, SANTA_BIRD_HEIGHT};
