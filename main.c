@@ -17,11 +17,31 @@
 #define SANTA_PIPE_SPACING 220
 #define SANTA_PIPE_COUNT 3
  
+#define SNOW_COUNT 100
+#define GROUND_H 36
+
 typedef struct SantaPipe{
     float santaPipeX;
     int santaGapY;
     bool passed;
 } SantaPipe;
+
+static Vector2 snow[SNOW_COUNT];
+
+static void InitSnow(void){
+    for(int i = 0; i < SNOW_COUNT; i++){
+        snow[i] = (Vector2){GetRandomValue(0, SCREEN_WIDTH), GetRandomValue(0, SCREEN_HEIGHT)};
+    }
+} 
+
+static void UpdateSnow(float deltaTime){
+    for(int i = 0; i < SNOW_COUNT; i++){
+        snow[i].y += (30 + ( i % 3 ) * 25) * deltaTime;
+        if(snow[i].y > SCREEN_HEIGHT){
+            snow[i] = (Vector2){GetRandomValue( 0, SCREEN_WIDTH), 0};
+        }
+    }
+}
 
 static int RandomSantaGapY(void){
     return GetRandomValue(80, SCREEN_HEIGHT - SANTA_PIPE_GAP - 80);
@@ -42,6 +62,7 @@ int main(void){
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Santa Bird");
     SetTargetFPS(60);
+    InitSnow();
 
     Texture2D santaBirdTexture = LoadTexture("assets/bird1.png");    
     Texture2D santaPipeTexture = LoadTexture("assets/pipe.png");
@@ -60,7 +81,8 @@ int main(void){
     while (!WindowShouldClose()){
         
         float deltaTime = GetFrameTime();
-        
+        UpdateSnow(deltaTime);
+
         if(!gameOver){
             if(IsKeyPressed(KEY_SPACE)){
                 santaBirdVelocity = SANTA_JUMP_FORCE;
@@ -91,7 +113,6 @@ int main(void){
                 if(CheckCollisionCircleRec(santaBirdCenter, santaBirdRadius, santaTopPipe) || CheckCollisionCircleRec(santaBirdCenter, santaBirdRadius, santaBottomPipe)){
                     gameOver = true;
                 }
-
                 if(!santaPipes[i].passed && santaPipes[i].santaPipeX + SANTA_PIPE_WIDTH < santaBirdPosition.x){
                     santaPipes[i].passed = true;
                     score++;
@@ -108,7 +129,7 @@ int main(void){
     
  
         BeginDrawing();
-            ClearBackground(SKYBLUE);
+            ClearBackground(RED);
 
             Rectangle santaPipeSource = {0, 0, santaPipeTexture.width, santaPipeTexture.height};
             Rectangle santaFlippedSource = {0, 0, santaPipeTexture.width, -santaPipeTexture.height};
@@ -124,14 +145,22 @@ int main(void){
             Rectangle source = {0, 0, santaBirdTexture.width, santaBirdTexture.height};
             Rectangle dest = {santaBirdPosition.x, santaBirdPosition.y, SANTA_BIRD_WIDTH, SANTA_BIRD_HEIGHT};
             DrawTexturePro(santaBirdTexture, source, dest, (Vector2){0, 0}, 0, WHITE);
-                            DrawText(TextFormat("%d", score), SCREEN_WIDTH /2 - 9, 40, 55, WHITE);
-                DrawText(TextFormat("Record: %d", highScore), 9, 9, 20, WHITE);
-            if(gameOver){
-                DrawText("GAME OVER", 80, 245, 40, RED);
-                DrawText("Space to restart", 85, 300, 20, WHITE);
             
-                DrawText(TextFormat("%d", score), SCREEN_WIDTH /2 - 9, 40, 55, WHITE);
-                DrawText(TextFormat("Record: %d", highScore), 9, 9, 20, WHITE);
+            DrawRectangle(0, SCREEN_HEIGHT - GROUND_H, SCREEN_WIDTH, SCREEN_HEIGHT, RAYWHITE);
+
+            for(int i = 0; i < SNOW_COUNT; i++){
+                DrawCircleV(snow[i], 1 + i % 3, WHITE);
+            }
+
+            DrawText(TextFormat("%d", score), SCREEN_WIDTH /2 - 9, 40, 55, GREEN);
+            DrawText(TextFormat("Record: %d", highScore), 9, 9, 20, GREEN);
+            
+            if(gameOver){
+                DrawText("GAME OVER", 80, 245, 40, GREEN);
+                DrawText("Space to restart", 85, 300, 20, GREEN);
+            
+                DrawText(TextFormat("%d", score), SCREEN_WIDTH /2 - 9, 40, 55, GREEN);
+                DrawText(TextFormat("Record: %d", highScore), 9, 9, 20, GREEN);
             }
 
         EndDrawing();
