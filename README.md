@@ -5,7 +5,17 @@ This is a clone of Flappy Bird, but with a Christmas atmosphere. Merry Christmas
 ![alt text](assets/image.png)
 ![alt text](assets/image-1.png)
 
-# Stack
+The game was developed entirely in C, a language that I really like, I would have done it with Godot, but I had several bugs, and I preferred to use C with the raylib library.
+
+# How to play?
+
+| Button| Action|
+| :---- | :----|
+| Right mouse click| Jump |
+| ESC | Exit |
+| Space| Restart | 
+
+# Technologies
 
 - C
 - Raylib
